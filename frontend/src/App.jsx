@@ -103,6 +103,17 @@ export default function App() {
         <button onClick={logout} className="text-blue-600">Log out</button>
       </div>
 
+      
+      <div className="grid grid-cols-4 gap-3 mb-6">
+        {['applied', 'interview', 'offer', 'rejected'].map((status) => (
+          <div key={status} className="border rounded-xl p-3 text-center shadow">
+            <p className="text-2xl font-bold">
+              {jobs.filter((job) => job.status === status).length}
+            </p>
+            <p className="capitalize text-gray-600">{status}</p>
+          </div>
+        ))}
+      </div>
       <form onSubmit={addJob} className="border rounded-xl p-4 mb-6 shadow space-y-3">
         <input name="company" placeholder="Company" required className={input} />
         <input name="role" placeholder="Role" required className={input} />
