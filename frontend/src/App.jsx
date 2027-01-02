@@ -1,7 +1,18 @@
+import '@google/model-viewer'
 import { useEffect, useState } from 'react'
 
 const STATUSES = ['applied', 'interview', 'offer', 'rejected']
-const input = 'w-full border rounded p-2'
+const COLORS = {
+  applied: 'bg-blue-50 text-blue-800 border-blue-300',
+  interview: 'bg-amber-50 text-amber-800 border-amber-300',
+  offer: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+  rejected: 'bg-rose-50 text-rose-800 border-rose-300',
+}
+const input =
+  'w-full border border-slate-300 rounded-lg p-2.5 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500'
+const button =
+  'w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg p-2.5 transition-colors'
+const card = 'bg-white border border-slate-200 rounded-2xl shadow-sm'
 const options = STATUSES.map((s) => (
   <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
 ))
@@ -78,13 +89,16 @@ export default function App() {
 
   if (!token) {
     return (
-      <form onSubmit={login} className="max-w-sm mx-auto mt-24 p-6 border rounded-xl shadow space-y-4">
-        <h1 className="text-2xl font-bold">Job Tracker</h1>
-        <input name="username" placeholder="Username" required className={input} />
-        <input name="password" type="password" placeholder="Password" required className={input} />
-        {error && <p className="text-red-600">{error}</p>}
-        <button className="w-full bg-blue-600 text-white rounded p-2">Log in</button>
-      </form>
+      <div className="min-h-screen bg-indigo-950 flex items-center justify-center p-4">
+        <form onSubmit={login} className={`${card} w-full max-w-sm p-8 space-y-4`}>
+          <h1 className="text-3xl font-bold text-slate-900">Job Tracker</h1>
+          <p className="text-slate-600">Log in to see your applications.</p>
+          <input name="username" placeholder="Username" required className={input} />
+          <input name="password" type="password" placeholder="Password" required className={input} />
+          {error && <p className="text-rose-700">{error}</p>}
+          <button className={button}>Log in</button>
+        </form>
+      </div>
     )
   }
 
@@ -93,53 +107,89 @@ export default function App() {
   )
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="flex justify-between mb-6">
-        <h1 className="text-2xl font-bold">My Applications</h1>
-        <button onClick={logout} className="text-blue-600">Log out</button>
-      </div>
-      <div className="grid grid-cols-4 gap-3 mb-6">
-        {STATUSES.map((status) => (
-          <div key={status} className="border rounded-xl p-3 text-center shadow">
-            <p className="text-2xl font-bold">{jobs.filter((job) => job.status === status).length}</p>
-            <p className="capitalize text-gray-600">{status}</p>
-          </div>
-        ))}
-      </div>
-
-      <form onSubmit={addJob} className="border rounded-xl p-4 mb-6 shadow space-y-3">
-        <input name="company" placeholder="Company" required className={input} />
-        <input name="role" placeholder="Role" required className={input} />
-        <select name="status" className={input}>{options}</select>
-        <input name="applied_date" type="date" required className={input} />
-        <textarea name="description" placeholder="Job description" className={input} />
-        <button className="w-full bg-blue-600 text-white rounded p-2">Add Job</button>
-      </form>
-
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search company or role"
-        className={`${input} mb-3`}
-      />
-      {error && <p className="text-red-600 mb-3">{error}</p>}
-
-      {shown.map((job) => (
-        <div key={job.id} className="border rounded-xl p-4 mb-3 shadow">
-          <h2 className="font-semibold">{job.role}</h2>
-          <p>{job.company} · {job.applied_date}</p>
-          <div className="flex justify-between mt-3">
-            <select
-              value={job.status}
-              onChange={(e) => changeStatus(job.id, e.target.value)}
-              className="border rounded p-1"
-            >
-              {options}
-            </select>
-            <button onClick={() => deleteJob(job.id)} className="text-red-600">Delete</button>
-          </div>
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="bg-indigo-950 text-white">
+        <div className="max-w-5xl mx-auto flex justify-between items-center px-6 py-4">
+          <h1 className="text-2xl font-bold">Job Tracker</h1>
+          <button onClick={logout} className="border border-indigo-300 rounded-lg px-4 py-1.5 hover:bg-indigo-800">
+            Log out
+          </button>
         </div>
-      ))}
+      </header>
+
+      <main className="max-w-5xl mx-auto p-6">
+      
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        {STATUSES.map((status) => (
+  <div key={status} className={`border-2 rounded-2xl p-4 ${COLORS[status]}`}>
+    <p className="text-4xl font-bold">{jobs.filter((job) => job.status === status).length}</p>
+    <p className="capitalize font-medium">{status}</p>
+    {{ applied: 'plane', interview: 'laptop', offer: 'trophy' }[status] && (
+  <model-viewer
+  src={'/models/' + { applied: 'plane', interview: 'laptop', offer: 'trophy' }[status] + '.glb'}
+    alt={status}
+    auto-rotate="true"
+    auto-rotate-delay="0"
+    rotation-per-second="45deg"
+    interaction-prompt="none"
+    environment-image="neutral"
+    style={{ width: '100%', height: '100px', pointerEvents: 'none' }}
+  />
+)}
+
+    
+    </div>
+  ))}
+  
+        </div>
+
+        {error && <p className="text-rose-700 mb-3">{error}</p>}
+
+        <div className="grid md:grid-cols-[320px_1fr] gap-6 items-start">
+          <form onSubmit={addJob} className={`${card} p-5 space-y-3`}>
+            <h2 className="text-lg font-semibold">Add a job</h2>
+            <input name="company" placeholder="Company" required className={input} />
+            <input name="role" placeholder="Role" required className={input} />
+            <select name="status" className={input}>{options}</select>
+            <input name="applied_date" type="date" required className={input} />
+            <textarea name="description" placeholder="Job description" rows="3" className={input} />
+            <button className={button}>Add Job</button>
+          </form>
+
+          <section>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search company or role"
+              className={`${input} mb-3`}
+            />
+            {shown.length === 0 && (
+              <p className="text-center text-slate-600 py-10">
+                {jobs.length === 0 ? 'No jobs yet. Add your first application.' : 'No jobs match your search.'}
+              </p>
+            )}
+            {shown.map((job) => (
+              <div key={job.id} className={`${card} p-5 mb-3 hover:shadow-md transition-shadow`}>
+                <h3 className="text-lg font-semibold">{job.role}</h3>
+                <p className="text-slate-600">{job.company}</p>
+                <p className="text-sm text-slate-500">Applied on {job.applied_date}</p>
+                <div className="flex justify-between items-center mt-3">
+                  <select
+                    value={job.status}
+                    onChange={(e) => changeStatus(job.id, e.target.value)}
+                    className={`border rounded-full px-3 py-1 font-medium ${COLORS[job.status]}`}
+                  >
+                    {options}
+                  </select>
+                  <button onClick={() => deleteJob(job.id)} className="text-rose-700 hover:underline">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </section>
+        </div>
+      </main>
     </div>
   )
 }
