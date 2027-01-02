@@ -126,14 +126,14 @@ export default function App() {
     <p className="capitalize font-medium">{status}</p>
     {{ applied: 'plane', interview: 'laptop', offer: 'trophy' }[status] && (
   <model-viewer
-  src={'/models/' + { applied: 'plane', interview: 'laptop', offer: 'trophy' }[status] + '.glb'}
+  src={'/models/' + { applied: 'plane', interview: 'laptop-small', offer: 'trophy' }[status] + '.glb'}
     alt={status}
     auto-rotate="true"
     auto-rotate-delay="0"
     rotation-per-second="45deg"
     interaction-prompt="none"
     environment-image="neutral"
-    style={{ width: '100%', height: '100px', pointerEvents: 'none' }}
+    style={{ width: '100%', height: '100px', pointerEvents: 'none', '--progress-bar-color': 'transparent' }}
   />
 )}
 
