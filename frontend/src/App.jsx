@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 
+const STATUSES = ['applied', 'interview', 'offer', 'rejected']
+const input = 'w-full border rounded p-2'
+const options = STATUSES.map((s) => (
+  <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
+))
+
 export default function App() {
   const [token, setToken] = useState(sessionStorage.getItem('token'))
   const [jobs, setJobs] = useState([])
   const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
 
   function logout() {
     sessionStorage.removeItem('token')
@@ -14,15 +21,13 @@ export default function App() {
 
   async function login(e) {
     e.preventDefault()
-    const body = Object.fromEntries(new FormData(e.target))
     const res = await fetch('/api/token/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(Object.fromEntries(new FormData(e.target))),
     })
     if (!res.ok) {
-      setError(res.status === 401 ? 'Wrong username or password' : 'Is Django running?')
-      return
+      return setError(res.status === 401 ? 'Wrong username or password' : 'Is Django running?')
     }
     const data = await res.json()
     sessionStorage.setItem('token', data.access)
@@ -30,8 +35,7 @@ export default function App() {
     setError('')
   }
 
-  // One helper for all logged-in requests
-  async function api(url, method, body) {
+  async function api(url, method = 'GET', body) {
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -67,22 +71,10 @@ export default function App() {
 
   useEffect(() => {
     if (!token) return
-    fetch('/api/jobs/', { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => {
-        if (res.status === 401) return logout()
-        if (res.ok) return res.json().then(setJobs)
-      })
+    api('/api/jobs/').then((res) => {
+      if (res.ok) res.json().then(setJobs)
+    })
   }, [token])
-
-  const input = 'w-full border rounded p-2'
-  const options = (
-    <>
-      <option value="applied">Applied</option>
-      <option value="interview">Interview</option>
-      <option value="offer">Offer</option>
-      <option value="rejected">Rejected</option>
-    </>
-  )
 
   if (!token) {
     return (
@@ -96,24 +88,25 @@ export default function App() {
     )
   }
 
+  const shown = jobs.filter((job) =>
+    `${job.company} ${job.role}`.toLowerCase().includes(search.toLowerCase())
+  )
+
   return (
     <div className="max-w-2xl mx-auto p-6">
       <div className="flex justify-between mb-6">
         <h1 className="text-2xl font-bold">My Applications</h1>
         <button onClick={logout} className="text-blue-600">Log out</button>
       </div>
-
-      
       <div className="grid grid-cols-4 gap-3 mb-6">
-        {['applied', 'interview', 'offer', 'rejected'].map((status) => (
+        {STATUSES.map((status) => (
           <div key={status} className="border rounded-xl p-3 text-center shadow">
-            <p className="text-2xl font-bold">
-              {jobs.filter((job) => job.status === status).length}
-            </p>
+            <p className="text-2xl font-bold">{jobs.filter((job) => job.status === status).length}</p>
             <p className="capitalize text-gray-600">{status}</p>
           </div>
         ))}
       </div>
+
       <form onSubmit={addJob} className="border rounded-xl p-4 mb-6 shadow space-y-3">
         <input name="company" placeholder="Company" required className={input} />
         <input name="role" placeholder="Role" required className={input} />
@@ -123,9 +116,15 @@ export default function App() {
         <button className="w-full bg-blue-600 text-white rounded p-2">Add Job</button>
       </form>
 
+      <input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search company or role"
+        className={`${input} mb-3`}
+      />
       {error && <p className="text-red-600 mb-3">{error}</p>}
 
-      {jobs.map((job) => (
+      {shown.map((job) => (
         <div key={job.id} className="border rounded-xl p-4 mb-3 shadow">
           <h2 className="font-semibold">{job.role}</h2>
           <p>{job.company} · {job.applied_date}</p>
